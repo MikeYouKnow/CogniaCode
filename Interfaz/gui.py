@@ -1,5 +1,8 @@
 """Editor de CogniaCode; comparte el analizador con la consola."""
 import json
+import queue
+import threading
+import subprocess
 import tkinter as tk
 from tkinter import font as tkfont
 from tkinter import ttk, filedialog, messagebox
@@ -7,11 +10,13 @@ from pathlib import Path
 from time import perf_counter
 from Compilador.analyzer import analyze, format_report
 from Compilador.runtime import execute
+from Compilador.optimizer import format_optimization
+from Compilador.assembly import generate, build, AssemblyError
 from Compilador.language import RULES, TYPES, normalize
 from Compilador.lexer import PATTERN
 from Compilador.intermediate import format_intermediate
 from Interfaz.stage_views import format_tokens, format_ast, format_semantic, format_console
-from Interfaz.ui_components import COLORS as C, Motion, Button, ScrollPanel, Scrollbar, label, blend
+from Interfaz.ui_components import COLORS as C, Motion, Button, ScrollPanel, Scrollbar, SmoothPanedWindow, label, blend
 
 
 def dark_title(window):
@@ -30,8 +35,9 @@ class App:
     def __init__(self,root):
         self.root=root; self.motion=Motion(root)
         self.path=None; self.filename='sin_titulo.cog'; self.saved_source=''
+        self.documents=[]; self.current_document=None; self.document_counter=0
         self.report=None; self.highlight_job=None; self.gutter_job=None
-        self.font_size=13; self.tab_buttons={}
+        self.font_size=13; self.tab_buttons={}; self.native_busy=False
         self.current_tab='Análisis semántico'; self.sidebar_visible=True
         root.title('CogniaCode')
         root.geometry(f'{min(1320,root.winfo_screenwidth()-70)}x{min(850,root.winfo_screenheight()-90)}')
@@ -69,16 +75,17 @@ class App:
             style.configure(orientation+'.TScrollbar',background=C['raised'],troughcolor=C['editor'],bordercolor=C['editor'],arrowcolor=C['subtle'],lightcolor=C['raised'],darkcolor=C['raised'],arrowsize=9)
 
     def build_header(self):
-        header=tk.Frame(self.root,bg=C['bg'],height=60); header.pack(fill='x'); header.pack_propagate(False)
+        header=tk.Frame(self.root,bg=C['bg'],height=64); header.pack(fill='x'); header.pack_propagate(False)
         mark=tk.Canvas(header,width=33,height=34,bg=C['bg'],highlightthickness=0); mark.pack(side='left',padx=(22,9))
         mark.create_line(11,9,4,17,11,25,fill=C['accent'],width=2)
         mark.create_line(23,9,30,17,23,25,fill=C['accent'],width=2)
         mark.create_line(19,6,14,28,fill=C['muted'],width=2)
         label(header,'CogniaCode',15,bold=True).pack(side='left')
-        Button(header,'Compilar y ejecutar   F5',self.run,self.motion,width=195,primary=True,surface=C['bg']).pack(side='right',padx=(9,20))
-        Button(header,'Guardar',self.save_file,self.motion,width=83,surface=C['bg']).pack(side='right',padx=3)
-        Button(header,'Nuevo',self.new_file,self.motion,width=70,surface=C['bg']).pack(side='right',padx=3)
-        Button(header,'Abrir',self.open_file,self.motion,width=68,surface=C['bg']).pack(side='right')
+        Button(header,'Ejecutar  F5',self.run,self.motion,width=170,icon='play',primary=True,surface=C['bg'],tooltip='Compilar y ejecutar el programa · F5').pack(side='right',padx=(12,20))
+        self.save_button=Button(header,'',self.save_file,self.motion,width=44,icon='save',surface=C['bg'],tooltip='Guardar programa fuente (.cog) · Ctrl+S')
+        self.save_button.pack(side='right',padx=4)
+        self.open_button=Button(header,'',self.open_file,self.motion,width=44,icon='folder',surface=C['bg'],tooltip='Abrir programa · Ctrl+O')
+        self.open_button.pack(side='right',padx=4)
         tk.Frame(self.root,bg=C['border'],height=1).pack(fill='x')
 
     def build_footer(self):
@@ -89,30 +96,34 @@ class App:
         label(footer,'CogniaCode',9,color='subtle').pack(side='right',padx=12)
 
     def build_sidebar(self):
-        self.sidebar=tk.Frame(self.workspace,bg=C['sidebar'],width=205)
+        self.sidebar=tk.Frame(self.workspace,bg=C['sidebar'],width=240)
         self.sidebar.pack(side='left',fill='y'); self.sidebar.pack_propagate(False)
-        top=tk.Frame(self.sidebar,bg=C['sidebar']); top.pack(fill='x',padx=15,pady=(18,12))
-        label(top,'ARCHIVO',8,color='muted',bold=True).pack(side='left')
-        Button(top,'+',self.new_file,self.motion,width=27,height=25,surface=C['sidebar']).pack(side='right')
-        self.active_file=Button(self.sidebar,'‹›  sin_titulo.cog',lambda:self.editor.focus_set(),self.motion,height=36,surface=C['sidebar'],anchor='w')
-        self.active_file.pack(fill='x',padx=8,pady=2); self.active_file.set_active(True)
-        bottom=tk.Frame(self.sidebar,bg=C['sidebar']); bottom.pack(side='bottom',fill='x',padx=15,pady=15)
-        tk.Frame(bottom,bg=C['border'],height=1).pack(fill='x',pady=(0,12))
-        fontbar=tk.Frame(bottom,bg=C['sidebar']); fontbar.pack(fill='x')
-        label(fontbar,'Texto',9,color='muted').pack(side='left')
-        Button(fontbar,'A+',lambda:self.resize_font(1),self.motion,width=34,height=29,surface=C['sidebar']).pack(side='right')
-        Button(fontbar,'A−',lambda:self.resize_font(-1),self.motion,width=34,height=29,surface=C['sidebar']).pack(side='right')
-        self.motion_button=Button(bottom,'Animaciones: sí',self.toggle_motion,self.motion,height=29,surface=C['sidebar'],anchor='w')
-        self.motion_button.pack(fill='x',pady=(5,0))
+        self.sidebar_full=tk.Frame(self.sidebar,bg=C['sidebar']); self.sidebar_full.pack(fill='both',expand=True)
+        top=tk.Frame(self.sidebar_full,bg=C['sidebar']); top.pack(fill='x',padx=10,pady=(10,8))
+        self.collapse_button=Button(top,'',self.toggle_sidebar,self.motion,width=40,icon='collapse',surface=C['sidebar'],tooltip='Ocultar archivos · Ctrl+B')
+        self.collapse_button.pack(side='left')
+        label(top,'ARCHIVOS',8,color='muted',bold=True).pack(side='left',padx=6)
+        self.new_button=Button(top,'',self.new_file,self.motion,width=40,icon='plus',surface=C['sidebar'],tooltip='Nuevo archivo · Ctrl+N')
+        self.new_button.pack(side='right')
+        self.files_panel=ScrollPanel(self.sidebar_full,C['sidebar']); self.files_panel.pack(fill='both',expand=True,padx=8)
+        self.file_buttons={}
+        self.file_count=label(self.sidebar_full,'',8,color='subtle'); self.file_count.pack(side='bottom',anchor='w',padx=18,pady=15)
+        self.sidebar_rail=tk.Frame(self.sidebar,bg=C['sidebar'])
+        self.expand_button=Button(self.sidebar_rail,'',self.toggle_sidebar,self.motion,width=42,icon='expand',surface=C['sidebar'],tooltip='Mostrar archivos · Ctrl+B')
+        self.expand_button.pack(padx=5,pady=(10,4))
+        Button(self.sidebar_rail,'',self.new_file,self.motion,width=42,icon='plus',surface=C['sidebar'],tooltip='Nuevo archivo · Ctrl+N').pack(padx=5,pady=4)
 
     def build_editor(self):
         self.filebar=tk.Frame(self.main,bg=C['panel'],height=42); self.filebar.pack(fill='x'); self.filebar.pack_propagate(False)
-        self.file_label=label(self.filebar,'',10); self.file_label.pack(side='left',padx=18)
+        self.font_controls=tk.Frame(self.filebar,bg=C['panel']); self.font_controls.pack(side='right',padx=10)
+        Button(self.font_controls,'A−',lambda:self.resize_font(-1),self.motion,width=40,height=32,surface=C['panel'],tooltip='Reducir texto del editor y resultados · Ctrl−').pack(side='left')
+        self.font_value=label(self.font_controls,str(self.font_size),9,color='muted'); self.font_value.pack(side='left',padx=4)
+        Button(self.font_controls,'A+',lambda:self.resize_font(1),self.motion,width=40,height=32,surface=C['panel'],tooltip='Aumentar texto del editor y resultados · Ctrl+').pack(side='left')
+        self.file_label=label(self.filebar,'',10); self.file_label.pack(side='left',padx=(18,6))
         self.dirty_label=label(self.filebar,'',9,color='yellow'); self.dirty_label.pack(side='left',padx=2)
-        Button(self.filebar,'Equilibrar paneles',self.balance_panels,self.motion,width=145,height=29,surface=C['panel']).pack(side='right',padx=6)
-        Button(self.filebar,'Panel lateral',self.toggle_sidebar,self.motion,width=101,height=29,surface=C['panel']).pack(side='right',padx=10)
+        Button(self.filebar,'',self.close_document,self.motion,width=36,height=30,icon='close',surface=C['panel'],tooltip='Cerrar archivo actual').pack(side='left',padx=4)
         tk.Frame(self.main,bg=C['border'],height=1).pack(fill='x')
-        self.split=tk.PanedWindow(self.main,orient='vertical',bg=C['border'],sashwidth=8,bd=0,showhandle=False,opaqueresize=True)
+        self.split=SmoothPanedWindow(self.main,orient='vertical',bg=C['border'],sashwidth=8,bd=0,showhandle=False,opaqueresize=True)
         self.split.pack(fill='both',expand=True)
         container=tk.Frame(self.split,bg=C['editor']); self.split.add(container,minsize=120,stretch='always')
         self.gutter=tk.Canvas(container,width=52,bg=C['editor'],highlightthickness=0); self.gutter.pack(side='left',fill='y')
@@ -121,6 +132,8 @@ class App:
         xscroll=Scrollbar(code,orient='horizontal'); xscroll.pack(side='bottom',fill='x')
         self.editor=tk.Text(code,undo=True,wrap='none',font=('Consolas',self.font_size),bg=C['editor'],fg=C['text'],insertbackground=C['accent'],insertwidth=2,selectbackground='#374851',selectforeground='#ffffff',bd=0,highlightthickness=0,padx=12,pady=17,spacing1=3,spacing3=3,tabs=('4c',),xscrollcommand=xscroll.set)
         self.editor.pack(fill='both',expand=True)
+        self.gutter_font=tkfont.Font(font=self.editor.cget('font'))
+        self.gutter_items=[]; self.gutter_states={}
         scrollbar.configure(command=self.editor.yview); xscroll.configure(command=self.editor.xview)
         def scrolled(first,last): scrollbar.set(first,last); self.schedule_gutter()
         self.editor.configure(yscrollcommand=scrolled)
@@ -140,21 +153,22 @@ class App:
         self.split.add(panel,minsize=230,stretch='always')
         toolbar=tk.Frame(panel,bg=C['panel'])
         toolbar.pack(fill='x',padx=6,pady=5)
-        names=('Análisis léxico','Análisis sintáctico','Análisis semántico','Código intermedio','Consola')
-        for column,name in enumerate(names):
+        names=('Análisis léxico','Análisis sintáctico','Análisis semántico','Código intermedio','Optimización','Ensamblador','Consola','Salida nativa')
+        captions=('Léxico','Sintáctico','Semántico','Intermedio','Optimización','Ensamblador','Consola','Ejecutable')
+        icons=('tokens','tree','check','code','spark','chip','terminal','exe')
+        for column,(name,caption,icon) in enumerate(zip(names,captions,icons)):
             toolbar.columnconfigure(column,weight=1,uniform='tabs')
-            button=Button(toolbar,name,lambda n=name:self.show_tab(n),self.motion,width=1,height=48,surface=C['panel'])
+            button=Button(toolbar,caption,lambda n=name:self.show_tab(n),self.motion,width=1,height=44,surface=C['panel'],icon=icon,tooltip=name)
             button.grid(row=0,column=column,sticky='ew',padx=2)
-            button.bind('<Configure>',lambda event,b=button,n=name: b.set_text(n if tkfont.Font(font=('Segoe UI',10)).measure(n)+24 <= event.width else n.replace(' ','\n',1)),add='+')
             self.tab_buttons[name]=button
         controls=tk.Frame(panel,bg=C['panel'],height=35)
         controls.pack(fill='x'); controls.pack_propagate(False)
         self.summary=label(controls,'',9,color='muted')
         self.summary.pack(side='left',padx=18)
-        Button(controls,'Copiar',self.copy_result,self.motion,width=65,height=30,surface=C['panel']).pack(side='right',padx=6)
-        self.export_button=Button(controls,'Exportar código intermedio',self.export_ir,self.motion,width=215,height=30,surface=C['panel'])
-        Button(controls,'A+',lambda:self.resize_font(1),self.motion,width=35,height=30,surface=C['panel']).pack(side='right',padx=(0,10))
-        Button(controls,'A−',lambda:self.resize_font(-1),self.motion,width=35,height=30,surface=C['panel']).pack(side='right')
+        Button(controls,'',self.copy_result,self.motion,width=40,height=32,icon='copy',surface=C['panel'],tooltip='Copiar resultado de esta pestaña').pack(side='right',padx=8)
+        self.export_button=Button(controls,'Exportar',self.export_ir,self.motion,width=116,height=32,icon='download',surface=C['panel'],tooltip='Exportar código intermedio (.cogir)')
+        self.asm_button=Button(controls,'Exportar',self.export_asm,self.motion,width=116,height=32,icon='download',surface=C['panel'],tooltip='Exportar ensamblador (.s). El programa fuente se guarda como .cog con Guardar.')
+        self.native_button=Button(controls,'',self.build_native,self.motion,width=44,height=32,icon='exe',primary=True,surface=C['panel'],tooltip='Generar y ejecutar el programa de Windows (.exe)')
         self.indicator=tk.Frame(panel,bg=C['border'],height=2); self.indicator.pack(fill='x')
         self.pages=tk.Frame(panel,bg=C['editor']); self.pages.pack(fill='both',expand=True)
         self.page_widgets={}; self.stage_outputs={}
@@ -181,7 +195,11 @@ class App:
             button.set_active(key==name)
         self.page_widgets[name].pack(fill='both',expand=True)
         self.export_button.pack_forget()
-        if name=='Código intermedio':
+        self.asm_button.pack_forget(); self.native_button.pack_forget()
+        if name in ('Ensamblador','Salida nativa'):
+            self.native_button.pack(side='right',padx=4)
+            self.asm_button.pack(side='right',padx=4)
+        if name in ('Código intermedio','Optimización'):
             self.export_button.pack(side='right',padx=8)
 
     def show_empty(self):
@@ -193,11 +211,12 @@ class App:
         dirty=self.editor.get('1.0','end-1c')!=self.saved_source
         self.dirty_label.configure(text='●' if dirty else '')
         self.root.title(f'{self.filename}{" *" if dirty else ""} — CogniaCode')
+        had_report=self.report is not None
         self.editor.tag_remove('error','1.0','end'); self.report=None
         self.status.configure(text='●  Modificado' if dirty else '●  Listo',fg=C['muted'])
         self.summary.configure(text='Sin analizar',fg=C['subtle'])
-        self.show_empty()
-        self.set_console(''); self.clear_stages()
+        if had_report: self.clear_stages()
+        self.stash_document(); self.refresh_documents()
         if self.highlight_job: self.root.after_cancel(self.highlight_job)
         self.highlight_job=self.root.after(100,self.highlight); self.cursor_changed()
 
@@ -228,19 +247,32 @@ class App:
     def redraw_gutter(self):
         self.gutter_job=None
         if not hasattr(self,'editor'): return
-        self.gutter.delete('all'); index=self.editor.index('@0,0'); active=self.editor.index('insert').split('.')[0]
-        font=tkfont.Font(font=self.editor.cget('font'))
-        ascent=font.metrics('ascent')
+        index=self.editor.index('@0,0'); active=self.editor.index('insert').split('.')[0]
+        font=self.gutter_font; ascent=font.metrics('ascent')
         width=max(52,font.measure(str(int(self.editor.index('end-1c').split('.')[0])))+24)
-        if self.gutter.winfo_width()!=width: self.gutter.configure(width=width)
-        for _ in range(200):
+        if int(self.gutter.cget('width'))!=width: self.gutter.configure(width=width)
+        visible=0
+        for slot in range(200):
             info=self.editor.dlineinfo(index)
             if info is None: break
-            number=index.split('.')[0]
-            self.gutter.create_text(width-12,info[1]+info[4]-ascent,text=number,anchor='ne',font=self.editor.cget('font'),fill=C['accent'] if number==active else C['subtle'])
+            number=index.split('.')[0]; y=info[1]+info[4]-ascent
+            color=C['accent'] if number==active else C['subtle']
+            if slot==len(self.gutter_items):
+                self.gutter_items.append(self.gutter.create_text(0,0,anchor='ne',font=font))
+            state=(number,y,width,color,self.font_size)
+            if self.gutter_states.get(slot)!=state:
+                item=self.gutter_items[slot]
+                self.gutter.coords(item,width-12,y)
+                self.gutter.itemconfigure(item,text=number,fill=color,state='normal')
+                self.gutter_states[slot]=state
+            visible+=1
             following=self.editor.index(f'{index}+1line')
             if following==index: break
             index=following
+        for slot in range(visible,len(self.gutter_items)):
+            if self.gutter_states.get(slot) is not None:
+                self.gutter.itemconfigure(self.gutter_items[slot],state='hidden')
+                self.gutter_states[slot]=None
     def select_all(self,event=None): self.editor.tag_add('sel','1.0','end-1c'); return 'break'
     def indent(self,event=None): self.editor.insert('insert','    '); return 'break'
     def newline(self,event=None):
@@ -248,6 +280,8 @@ class App:
         self.editor.insert('insert','\n'+before[:len(before)-len(before.lstrip())]); return 'break'
     def resize_font(self,delta):
         self.font_size=max(10,min(20,self.font_size+delta)); self.editor.configure(font=('Consolas',self.font_size))
+        self.font_value.configure(text=str(self.font_size))
+        self.gutter_font.configure(size=self.font_size)
         for output in self.stage_outputs.values():
             output.configure(font=('Consolas',self.font_size))
             output.tag_configure('heading',font=('Consolas',self.font_size,'bold'))
@@ -255,28 +289,18 @@ class App:
     def toggle_sidebar(self):
         self.sidebar_visible=not self.sidebar_visible
         if self.sidebar_visible:
-            self.sidebar.pack(side='left',fill='y',before=self.main)
+            self.sidebar_rail.pack_forget(); self.sidebar.configure(width=240)
+            self.sidebar_full.pack(fill='both',expand=True)
         else:
-            self.sidebar.pack_forget()
+            self.sidebar_full.pack_forget(); self.sidebar.configure(width=52)
+            self.sidebar_rail.pack(fill='both',expand=True)
         return 'break'
-
-    def balance_panels(self):
-        self.split.sash_place(0,0,int(self.split.winfo_height()*0.5))
-        self.schedule_gutter()
 
     def copy_result(self):
         text=self.stage_outputs[self.current_tab].get('1.0','end-1c')
         self.root.clipboard_clear(); self.root.clipboard_append(text)
         self.status.configure(text='●  Resultado copiado',fg=C['accent'])
 
-    def toggle_motion(self):
-        self.motion.enabled=not self.motion.enabled
-        if not self.motion.enabled:
-            self.motion.close()
-            self.sidebar.configure(width=205)
-            if not self.sidebar_visible: self.sidebar.pack_forget()
-            self.indicator.configure(bg=C['border'])
-        self.motion_button.set_text('Animaciones: '+('sí' if self.motion.enabled else 'no'))
     def set_console(self,text):
         self.set_stage('Consola',text)
 
@@ -296,6 +320,13 @@ class App:
         self.set_stage('Análisis léxico',format_tokens(report))
         self.set_stage('Análisis sintáctico',format_ast(report))
         self.set_stage('Código intermedio',format_intermediate(report))
+        self.set_stage('Optimización',format_optimization(report))
+        try:
+            asm=generate(report['optimization']['instructions']) if report['ok'] else 'Ensamblador bloqueado por errores de compilación.'
+        except AssemblyError as error:
+            asm='No se puede generar ensamblador: '+str(error)
+        self.set_stage('Ensamblador',asm)
+        self.set_stage('Salida nativa','Genera y ejecuta el .exe desde la pestaña Ensamblador para ver aquí su salida.')
 
     def export_ir(self):
         if not self.report or not self.report['ok']:
@@ -304,16 +335,68 @@ class App:
         path=filedialog.asksaveasfilename(parent=self.root,initialfile=Path(self.filename).stem+'.cogir',defaultextension='.cogir',filetypes=[('Código intermedio','*.cogir')])
         if not path: return
         try:
-            data=dict(format='CogniaCode IR',version=1,source=self.editor.get('1.0','end-1c'),quadruples=self.report['intermediate'])
+            optimized=self.current_tab=='Optimización'
+            rows=self.report['optimization']['instructions'] if optimized else self.report['intermediate']
+            data=dict(format='CogniaCode IR',version=1,optimized=optimized,source=self.editor.get('1.0','end-1c'),quadruples=rows)
             Path(path).write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
             self.status.configure(text='●  Código intermedio exportado',fg=C['accent'])
         except OSError as error:
             messagebox.showerror('No se pudo exportar',str(error),parent=self.root)
 
+    def export_asm(self):
+        if not self.report or not self.report['ok']:
+            messagebox.showinfo('Ensamblador','Compila un programa sin errores antes de exportar.',parent=self.root)
+            return
+        try: text=generate(self.report['optimization']['instructions'])
+        except AssemblyError as error:
+            messagebox.showerror('Ensamblador',str(error),parent=self.root); return
+        path=filedialog.asksaveasfilename(parent=self.root,initialfile=Path(self.filename).stem+'.s',defaultextension='.s',title='Exportar ensamblador generado',filetypes=[('Ensamblador generado (GNU)','*.s')])
+        if not path: return
+        try:
+            Path(path).write_text(text,encoding='utf-8')
+            self.status.configure(text='●  Ensamblador exportado',fg=C['accent'])
+        except OSError as error: messagebox.showerror('No se pudo exportar',str(error),parent=self.root)
+
+    def build_native(self):
+        if self.native_busy: return
+        if not self.report or not self.report['ok']:
+            messagebox.showinfo('Ejecutable','Compila un programa sin errores antes de generar el .exe.',parent=self.root)
+            return
+        path=filedialog.asksaveasfilename(parent=self.root,initialfile=Path(self.filename).stem+'.exe',defaultextension='.exe',filetypes=[('Ejecutable Windows','*.exe')])
+        if not path: return
+        report=self.report; responses=queue.Queue(); self.native_busy=True
+        self.status.configure(text='●  Ensamblando y enlazando...',fg=C['muted'])
+        self.set_stage('Salida nativa','Ensamblando, enlazando y ejecutando el programa...')
+        self.show_tab('Salida nativa')
+        def work():
+            try:
+                result=build(report,path)
+                proc=subprocess.run([result['executable']],capture_output=True,encoding='utf-8',errors='replace',timeout=15,
+                                    creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+                text=('EJECUCIÓN NATIVA '+('COMPLETADA' if proc.returncode==0 else 'DETENIDA')+'\n\n'
+                      +'Destino: Windows x86 (32 bits)\nEjecutable: '+result['executable']
+                      +'\nEnsamblador: '+result['assembly']+'\n\nSALIDA\n\n'+proc.stdout
+                      +'\nDIAGNÓSTICOS\n'+(proc.stderr or 'Sin errores.\n')+'\nCódigo de salida: '+str(proc.returncode))
+                responses.put((proc.returncode==0,text))
+            except (AssemblyError,OSError,subprocess.TimeoutExpired) as error:
+                responses.put((False,'No se completó la generación o ejecución nativa.\n\n'+str(error)))
+        threading.Thread(target=work,daemon=True).start()
+        def poll():
+            try: ok,text=responses.get_nowait()
+            except queue.Empty:
+                self.root.after(100,poll); return
+            self.native_busy=False
+            if self.report is not report:
+                # Never associate an earlier executable with edited source.
+                messagebox.showinfo('Resultado nativo anterior',text,parent=self.root); return
+            self.set_stage('Salida nativa',text); self.show_tab('Salida nativa')
+            self.status.configure(text='●  '+('Ejecutable generado y probado' if ok else 'Revisar salida nativa'),fg=C['accent'] if ok else C['red'])
+        self.root.after(100,poll)
+
     def run(self):
         if self.highlight_job: self.root.after_cancel(self.highlight_job); self.highlight_job=None
         self.highlight(); start=perf_counter()
-        report=analyze(self.editor.get('1.0','end-1c')); report['execution']=execute(report); elapsed=(perf_counter()-start)*1000
+        report=analyze(self.editor.get('1.0','end-1c')); report['execution']=execute(dict(report,intermediate=report['optimization']['instructions'])); elapsed=(perf_counter()-start)*1000
         self.report=report; self.editor.edit_modified(False); self.editor.tag_remove('error','1.0','end')
         problems=[r for r in report['results'] if not r['ok']]
         for r in problems: self.editor.tag_add('error',f"{r['line']}.0",f"{r['line']}.end")
@@ -361,46 +444,119 @@ class App:
         if self.editor.get('1.0','end-1c')==self.saved_source: return True
         choice=messagebox.askyesnocancel('Cambios sin guardar',f'¿Guardar los cambios de {self.filename}?',parent=self.root)
         return self.save_file() if choice else choice is False
-    def set_source(self,source,filename,path=None):
+    def set_source(self,source,filename,path=None,new_document=False):
         if self.highlight_job: self.root.after_cancel(self.highlight_job); self.highlight_job=None
+        if new_document or self.current_document is None:
+            self.document_counter+=1
+            doc=dict(id=self.document_counter,source=source,filename=filename,path=path,saved_source=source,cursor='1.0',scroll=0.0)
+            self.documents.append(doc); self.current_document=doc
         self.path=path; self.filename=filename; self.saved_source=source
         self.editor.delete('1.0','end'); self.editor.insert('1.0',source); self.editor.edit_reset(); self.editor.edit_modified(False)
-        self.file_label.configure(text='‹›   '+filename)
-        self.active_file.set_text('‹›  '+filename)
+        self.file_label.configure(text=filename)
         self.dirty_label.configure(text=''); self.root.title(filename+' — CogniaCode')
         self.status.configure(text='●  Listo',fg=C['muted']); self.summary.configure(text=''); self.report=None
         self.editor.tag_remove('error','1.0','end')
-        self.set_console(''); self.clear_stages(); self.show_empty(); self.highlight(); self.goto(1)
+        self.clear_stages(); self.show_empty(); self.highlight(); self.goto(1)
+        self.stash_document(); self.refresh_documents()
+
+    def stash_document(self):
+        if self.current_document is None: return
+        self.current_document.update(source=self.editor.get('1.0','end-1c'),filename=self.filename,path=self.path,
+                                     saved_source=self.saved_source,cursor=self.editor.index('insert'),scroll=self.editor.yview()[0])
+
+    def refresh_documents(self):
+        ids={doc['id'] for doc in self.documents}
+        for id_,button in list(self.file_buttons.items()):
+            if id_ not in ids: button.destroy(); del self.file_buttons[id_]
+        for doc in self.documents:
+            id_=doc['id']; dirty=doc['source']!=doc['saved_source']
+            title=doc['filename']+('  ●' if dirty else '')
+            if id_ not in self.file_buttons:
+                button=Button(self.files_panel.content,title,lambda i=id_:self.switch_document(i),self.motion,height=40,surface=C['sidebar'],anchor='w',icon='file')
+                button.pack(fill='x',pady=3); self.file_buttons[id_]=button
+                button.bind('<MouseWheel>',self.files_panel.wheel,add='+')
+            button=self.file_buttons[id_]; button.set_text(title)
+            button.tooltip=str(doc['path'] or doc['filename'])+(' · Sin guardar' if dirty else '')
+            button.set_active(doc is self.current_document)
+        self.active_file=self.file_buttons.get(self.current_document['id']) if self.current_document else None
+        self.file_count.configure(text=f"{len(self.documents)} archivo"+('s' if len(self.documents)!=1 else ''))
+
+    def switch_document(self,id_):
+        doc=next((d for d in self.documents if d['id']==id_),None)
+        if doc is None or doc is self.current_document:
+            self.editor.focus_set(); return
+        self.stash_document(); snapshot=dict(doc); self.current_document=doc
+        self.set_source(snapshot['source'],snapshot['filename'],snapshot['path'])
+        self.saved_source=snapshot['saved_source']
+        self.editor.mark_set('insert',snapshot['cursor']); self.editor.yview_moveto(snapshot['scroll'])
+        dirty=snapshot['source']!=snapshot['saved_source']
+        self.dirty_label.configure(text='●' if dirty else '')
+        self.root.title(self.filename+(' *' if dirty else '')+' — CogniaCode')
+        self.status.configure(text='●  '+('Modificado' if dirty else 'Listo'),fg=C['muted'])
+        self.stash_document(); self.refresh_documents(); self.cursor_changed(); self.editor.focus_set()
+
+    def close_document(self):
+        if not self.confirm_replace(): return
+        index=self.documents.index(self.current_document)
+        self.documents.pop(index); self.current_document=None
+        if self.documents: self.switch_document(self.documents[min(index,len(self.documents)-1)]['id'])
+        else: self.set_source('',f'sin_titulo_{self.document_counter+1}.cog')
+        self.refresh_documents()
+
     def new_file(self):
-        if self.confirm_replace():
-            self.set_source('','sin_titulo.cog')
+        self.stash_document()
+        self.set_source('',f'sin_titulo_{self.document_counter+1}.cog',new_document=True)
+        self.editor.focus_set()
         return 'break'
+
     def open_file(self):
-        if not self.confirm_replace(): return 'break'
-        path=filedialog.askopenfilename(parent=self.root,filetypes=[('CogniaCode','*.cog'),('Texto','*.txt')])
+        path=filedialog.askopenfilename(parent=self.root,filetypes=[('Programa CogniaCode','*.cog'),('Texto','*.txt')])
         if path:
             try:
-                file=Path(path); self.set_source(file.read_text(encoding='utf-8-sig'),file.name,file)
+                file=Path(path).resolve()
+                for doc in self.documents:
+                    if doc['path'] and str(Path(doc['path']).resolve()).casefold()==str(file).casefold():
+                        self.switch_document(doc['id']); return 'break'
+                source=file.read_text(encoding='utf-8-sig')
+                self.stash_document(); self.set_source(source,file.name,file,new_document=True)
             except (OSError,UnicodeError) as error: messagebox.showerror('No se pudo abrir',str(error),parent=self.root)
         return 'break'
+
     def save_file(self):
-        path=self.path or filedialog.asksaveasfilename(parent=self.root,initialfile=self.filename,defaultextension='.cog',filetypes=[('CogniaCode','*.cog')])
+        path=self.path or filedialog.asksaveasfilename(parent=self.root,initialfile=self.filename,defaultextension='.cog',filetypes=[('Programa CogniaCode','*.cog')])
         if not path: return False
         try:
-            source=self.editor.get('1.0','end-1c'); Path(path).write_text(source,encoding='utf-8')
-            self.path=Path(path); self.filename=self.path.name; self.saved_source=source
-            self.dirty_label.configure(text=''); self.file_label.configure(text='‹›   '+self.filename)
-            self.active_file.set_text('‹›  '+self.filename)
-            self.root.title(self.filename+' — CogniaCode'); self.status.configure(text='●  Guardado',fg=C['accent']); return True
+            path=Path(path).resolve()
+            for doc in self.documents:
+                if doc is not self.current_document and doc['path'] and str(Path(doc['path']).resolve()).casefold()==str(path).casefold():
+                    messagebox.showerror('Archivo abierto','Ese archivo ya está abierto. Elige otro nombre para no sobrescribirlo.',parent=self.root); return False
+            source=self.editor.get('1.0','end-1c'); path.write_text(source,encoding='utf-8')
+            self.path=path; self.filename=path.name; self.saved_source=source
+            self.dirty_label.configure(text=''); self.file_label.configure(text=self.filename)
+            self.root.title(self.filename+' — CogniaCode'); self.status.configure(text='●  Guardado',fg=C['accent'])
+            self.stash_document(); self.refresh_documents(); return True
         except OSError as error: messagebox.showerror('No se pudo guardar',str(error),parent=self.root); return False
+
     def close(self):
-        if not self.confirm_replace(): return
+        self.stash_document()
+        for doc in list(self.documents):
+            if doc['source']!=doc['saved_source']:
+                self.switch_document(doc['id'])
+                if not self.confirm_replace(): return
         self.motion.close()
         if self.gutter_job: self.root.after_cancel(self.gutter_job)
         if self.highlight_job: self.root.after_cancel(self.highlight_job)
         self.root.destroy()
 
+
 def launch():
+    import sys
+    if sys.platform=='win32':
+        try:
+            import ctypes
+            ctypes.windll.shcore.SetProcessDpiAwareness(1)
+        except (OSError,AttributeError):
+            pass
     root=tk.Tk(); App(root); root.mainloop()
 
 if __name__=='__main__': launch()

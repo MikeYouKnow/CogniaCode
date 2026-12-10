@@ -1,0 +1,21 @@
+# Compra con descuento y pago
+texto cliente = "Miguel";
+texto producto = "Cuaderno";
+entero cantidad = 4;
+decimal precio = 25.0;
+decimal subtotal = cantidad * precio;
+decimal descuento = subtotal * 0.10;
+decimal total = subtotal - descuento;
+decimal pago = 100.0;
+decimal cambio = pago - total;
+logico pagoSuficiente = pago >= total;
+logico compraValida = cantidad > 0 Y pagoSuficiente;
+mostrar("RESUMEN DE COMPRA");
+mostrar("Cliente: " + cliente);
+mostrar("Producto: " + producto);
+mostrar("Cantidad: " + texto(cantidad));
+mostrar("Subtotal: " + texto(subtotal));
+mostrar("Descuento: " + texto(descuento));
+mostrar("Total: " + texto(total));
+mostrar("Cambio: " + texto(cambio));
+mostrar("Compra valida: " + texto(compraValida));

@@ -1,0 +1,26 @@
+# Inventario con entradas, salidas y reasignacion
+texto producto = "Memoria USB";
+entero existencias = 20;
+entero entradas = 10;
+entero vendidas = 8;
+entero minimo = 5;
+decimal precio = 50.0;
+mostrar("CONTROL DE INVENTARIO");
+mostrar("Producto: " + producto);
+mostrar("Existencias iniciales: " + texto(existencias));
+existencias = existencias + entradas;
+mostrar("Despues de recibir: " + texto(existencias));
+existencias = existencias - vendidas;
+decimal ingreso = vendidas * precio;
+decimal valorInventario = existencias * precio;
+logico requiereCompra = existencias <= minimo;
+logico hayExistencias = existencias > 0;
+entero calculoDirecto = 2 + 3 * 4;
+entero calculoAgrupado = (2 + 3) * 4;
+mostrar("Existencias finales: " + texto(existencias));
+mostrar("Ingreso por ventas: " + texto(ingreso));
+mostrar("Valor del inventario: " + texto(valorInventario));
+mostrar("Requiere compra: " + texto(requiereCompra));
+mostrar("Hay existencias: " + texto(hayExistencias));
+mostrar("Sin parentesis: " + texto(calculoDirecto));
+mostrar("Con parentesis: " + texto(calculoAgrupado));

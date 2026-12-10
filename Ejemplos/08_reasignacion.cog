@@ -1,0 +1,5 @@
+entero a = 2;
+entero b = a + 1;
+a = 9;
+mostrar(b);
+mostrar(a);

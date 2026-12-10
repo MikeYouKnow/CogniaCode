@@ -1,0 +1,21 @@
+# Promedio y condiciones de aprobacion
+texto alumno = "Karla";
+caracter grupo = 'A';
+decimal parcialUno = 8.0;
+decimal parcialDos = 9.0;
+decimal parcialTres = 10.0;
+decimal promedio = (parcialUno + parcialDos + parcialTres) / 3;
+entero asistencias = 18;
+entero clases = 20;
+decimal porcentaje = (asistencias * 100) / clases;
+logico promedioSuficiente = promedio >= 7;
+logico asistenciaSuficiente = porcentaje >= 80;
+logico aprobado = promedioSuficiente Y asistenciaSuficiente;
+logico necesitaApoyo = NO aprobado;
+mostrar("REPORTE DEL ALUMNO");
+mostrar("Nombre: " + alumno);
+mostrar("Grupo: " + texto(grupo));
+mostrar("Promedio: " + texto(promedio));
+mostrar("Asistencia: " + texto(porcentaje) + "%");
+mostrar("Aprobado: " + texto(aprobado));
+mostrar("Necesita apoyo: " + texto(necesitaApoyo));

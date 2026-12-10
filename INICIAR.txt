@@ -1,7 +1,103 @@
-CogniaCode
+CogniaCode — versión con optimización y ensamblador
 
-Requiere Python 3.10 o posterior con Tkinter.
-Abre iniciar.bat para iniciar el programa.
+INICIO
+1. Abre iniciar.bat desde la carpeta del proyecto.
+2. Pulsa el icono de carpeta y selecciona Ejemplos\00_demostracion_final.cog.
+3. Pulsa F5 o Ejecutar.
+4. Consulta Código intermedio: muestra los 26 cuádruplos originales.
+5. Consulta Optimización: muestra 16 cuádruplos y explica los 10 eliminados.
+6. Consulta Ensamblador: muestra código GNU assembler real para Windows x86.
+7. Pulsa el icono verde de ejecutable, elige dónde guardarlo y espera el resultado.
+8. La pestaña Ejecutable (ayuda: Salida nativa) muestra lo que produjo el ejecutable.
 
-El editor inicia vacío. Escribe tu código o utiliza Abrir.
-F5: analizar. Ctrl+S: guardar. Ctrl+N: nuevo. Ctrl+O: abrir.
+SALIDA DEL EJEMPLO
+Hola CogniaCode
+Resultado: 14
+Mitad: 2.5
+verdadero
+
+REQUISITOS
+- Python 3.10 o posterior con Tkinter para abrir el compilador.
+- GCC MinGW de 32 bits para ensamblar y enlazar un ejecutable nuevo.
+  Configura su ruta en PATH, en COGNIACODE_GCC o con la opción --gcc.
+- Para analizar, optimizar o exportar ensamblador no hace falta GCC.
+- El .exe ya generado se ejecuta en Windows sin Python ni GCC.
+  El destino de generación es Windows x86 de 32 bits.
+
+DOS FORMAS DISTINTAS DE EJECUTAR
+F5 ejecuta los cuádruplos optimizados con el intérprete de CogniaCode.
+El icono de generar y ejecutar .exe ensambla, enlaza y ejecuta un programa nativo independiente.
+La pestaña Consola corresponde al intérprete; Salida nativa corresponde al .exe.
+
+ABRIR EL EJECUTABLE CON DOBLE CLIC
+Los ejecutables nuevos mantienen su propia consola abierta hasta pulsar Enter.
+Muestran la salida y si la ejecución terminó correctamente o se detuvo por un
+error. Si no hay instrucciones mostrar, indican que no se produjo salida.
+Desde CogniaCode, una terminal existente o con salida redirigida, terminan sin
+esperar una tecla. Para aplicar esta mejora a un .exe anterior, vuelve a generarlo.
+
+ARCHIVOS
+.cog: programa fuente del lenguaje propio.
+.cogir: exportación JSON de cuádruplos. Desde Optimización exporta los optimizados;
+        desde Código intermedio exporta los originales.
+.s: código ensamblador GNU, sintaxis Intel, para Windows x86 de 32 bits.
+.exe: ejecutable de consola generado a partir del .s y la biblioteca de ejecución.
+
+EXPORTAR NO ES ENSAMBLAR
+Exportar desde Ensamblador guarda el archivo .s. El archivo necesita la biblioteca
+Compilador\native_runtime.c al enlazarlo. Generar y ejecutar .exe hace ambos pasos.
+El runtime se incorpora al ejecutable; no es necesario distribuir su archivo .c
+para ejecutar un .exe ya construido.
+
+COMANDOS DESDE ESTA CARPETA
+python main.py --gui
+python main.py Ejemplos\00_demostracion_final.cog --run
+python main.py Ejemplos\00_demostracion_final.cog --ir
+python main.py Ejemplos\00_demostracion_final.cog --optimized-ir
+python main.py Ejemplos\00_demostracion_final.cog --asm
+python main.py Ejemplos\00_demostracion_final.cog --build-exe Ejemplos\demo.exe
+python main.py Ejemplos\00_demostracion_final.cog --run --no-opt
+
+Si GCC está en otra carpeta, usa --gcc RUTA_A_GCC o configura COGNIACODE_GCC.
+Debe ser MinGW de 32 bits: mingw32 o i686-w64-mingw32. No sirve GCC Linux ni
+GCC x86_64 para este backend. No es ensamblador NASM ni MASM.
+
+ERRORES PARA DEMOSTRAR
+Ejemplos\18_error_lexico.cog: símbolo no reconocido, L01.
+Ejemplos\19_error_sintactico.cog: falta un operando, S01.
+Ejemplos\20_error_asignacion.cog: decimal asignado a entero, E_ASIGNACION.
+Ejemplos\21_error_declaracion.cog: identificador no declarado, E_NO_DECLARADO.
+Ejemplos\28_division_cero.cog: compila, pero se detiene al ejecutar,
+R_DIVISION_CERO. La salida anterior al error se conserva y es parcial.
+Los programas con errores de compilación bloquean optimización útil, ensamblador
+y generación del ejecutable. Los errores de ejecución se distinguen de ellos.
+
+ALCANCE DEL DESTINO NATIVO
+- Enteros con signo de 64 bits: -9223372036854775808 a 9223372036854775807.
+- Decimales finitos de doble precisión; texto UTF-8, carácter y lógico.
+- El intérprete Python permite enteros mayores: los dos destinos no tienen
+  idéntico rango numérico. El nativo rechaza literales fuera de rango y detiene
+  operaciones que desbordan con R_DESBORDAMIENTO.
+- No se admite NUL dentro de texto en el destino nativo.
+- La biblioteca nativa limita el texto a 100000 caracteres.
+- Y y O evalúan ambos operandos, igual que el intérprete existente.
+- No se incorporaron ciclos, condicionales, funciones de usuario ni leer().
+
+PRUEBAS REPRODUCIBLES
+python Pruebas\test_pipeline.py
+python Pruebas\test_limits.py
+python Pruebas\test_gui.py
+La última prueba abre la interfaz, verifica exportaciones, genera el ejecutable
+de demostración y toma capturas. Las pruebas nativas requieren MinGW.
+
+CONTROLES DE LA INTERFAZ
+El + de Archivos agrega un documento independiente; los archivos sin guardar
+se conservan al alternar entre ellos. El icono de disco guarda el programa .cog.
+El icono junto a ARCHIVOS oculta el panel; queda una franja con el icono para
+abrirlo de nuevo. También funciona Ctrl+B.
+A− y A+ se encuentran únicamente junto al nombre del archivo y cambian el
+tamaño de letra del editor y los resultados.
+Los iconos muestran una explicación al mantener el cursor encima.
+La cruz junto al nombre del archivo cierra ese documento y pregunta si hay
+cambios pendientes. Cerrar la aplicación revisa todos los archivos abiertos.
+Las animaciones son transiciones breves de color; los paneles no se deslizan.

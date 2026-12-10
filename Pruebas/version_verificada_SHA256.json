@@ -1,0 +1,33 @@
+{
+  "fecha": "2026-12-09",
+  "files": {
+    "iniciar.bat": "5c802b32baf1b692b2eaf50100120025aa63e5e9199d5ffe30bf1de8ffb1a1dd",
+    "INICIAR.txt": "415c144ca877f6872919b9da08ff246781b31e1ab5018e8682c7f8b415993fc6",
+    "main.py": "ccbaf0968bdce6051c67da6cfe6c54d1fc267bcb9070e33f9360154dc8bae3e3",
+    "Compilador/analyzer.py": "aa4f239f339ef0dd496b4e7ba855c61448abab3a90073528bfcf7b92e9081e19",
+    "Compilador/assembly.py": "22b29afeccca5fff8cc87b219711d13e3a408af973e63a2cec281534d8c0d788",
+    "Compilador/intermediate.py": "25a2e6463c860dff4c104a9c19366623f95ceacbb5f4312270229b2df19bfe03",
+    "Compilador/language.py": "caed2eecaf85cf48d5c00853c73580cc53abadecf069b95d1fb6c502dc3f3bb3",
+    "Compilador/lexer.py": "133c20485ff7b122162e6199735b505cb1806f24e05782c9242dd0a59acfee97",
+    "Compilador/models.py": "3680661018a9f30b1b2f29fd23aaa77b5e893f118a17f9eccf97100cf62bbdea",
+    "Compilador/native_runtime.c": "3edd165da4f195da8dba399db740d23ce66d57de9ec7d041557790feca6f2488",
+    "Compilador/optimizer.py": "213d36044d401782b4bb3cb7579f21611111cf3c1b8a4e1ac03767fb32a45a2a",
+    "Compilador/parser.py": "9fe85c0dc5b3e5995efc5569c28cf5e54a6b903ff561518c31febe23ff03016f",
+    "Compilador/runtime.py": "819eeaa60fd9df5fc250fa823cba0c87591d8f70a694cbb683108cc7f1634378",
+    "Compilador/semantic.py": "97e890897d17acc81f7c3f231141f80dfcc00aa114467bdaff2b1108eac4d518",
+    "Compilador/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/OPTIMIZACION_Y_ENSAMBLADOR.txt": "1d8199a6054a5cff75eb6c2bcf4f6a822f3ed7775bbae1fd5220e975747a5de6",
+    "Ejemplos/ejecutar_demo.bat": "6940fe613d306ca0eff94244a08c7c7712e613f9e4df68a6e4ae4321a758471e",
+    "Interfaz/gui.py": "859d921adccef32dfeaf1dbd573e3e871005ab1c729421fdb640aa0f6f62001e",
+    "Interfaz/stage_views.py": "0bba025a135007b93aaef40c1adfebc385bee725dfdca095218cafdb0582d71d",
+    "Interfaz/ui_components.py": "6ed26a3065cf81de5da8578aa4ff8fee06690e276fc5f4931abff623383181fe",
+    "Interfaz/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Pruebas/capture_window.py": "ba0f3a92e1a04932742c70b51b7cbac5e53a080236c45623e6fddfafccb7897d",
+    "Pruebas/test_gui.py": "d09981648532abc33595073b5005975bec1bc880777ff63f16af9265d4c64145",
+    "Pruebas/test_limits.py": "774a857dbacb45874fff2629bfc347b9325cebcb5e95c53808844d0d08961490",
+    "Pruebas/test_native_console.c": "aca035b0e763c4220c073eb0136646bbb3a1ae512377d742df1489998c982bdd",
+    "Pruebas/test_panel_drag.py": "144c134737d4f9372751f103f6f488b195259c436829ef63938ab55390a6e3fb",
+    "Pruebas/test_pipeline.py": "1d57d4b7c731e01be4112a839e685aa5ff97e298e9c0ab58d601390ab8945890",
+    "Pruebas/test_workspace_ui.py": "2c95308e32d6b3477de118131f0e191ab41260382198a21399acbfbba250f34d"
+  }
+}

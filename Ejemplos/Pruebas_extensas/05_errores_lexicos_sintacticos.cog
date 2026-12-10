@@ -1,0 +1,16 @@
+# Inventario con errores lexicos y sintacticos intencionales
+texto producto = "Teclado";
+entero disponibles = 15;
+entero vendidos = 4;
+decimal precio = 200.0;
+decimal ingreso = vendidos * precio;
+logico hayExistencias = disponibles > vendidos;
+mostrar("REPORTE DE INVENTARIO");
+mostrar("Producto: " + producto);
+mostrar("Disponibles: " + texto(disponibles));
+mostrar("Ingreso: " + texto(ingreso));
+mostrar(2 @ 3);
+mostrar(ingreso + );
+mostrar("Unidades vendidas: " + texto(vendidos);
+mostrar("Hay existencias: " + texto(hayExistencias));
+mostrar("Fin del reporte");

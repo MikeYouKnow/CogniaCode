@@ -1,0 +1,4 @@
+mostrar(2 == 2.0);
+mostrar("A" != "B");
+mostrar(4 <= 4);
+mostrar(4 >= 5);

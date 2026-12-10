@@ -1,0 +1,18 @@
+CONSTRUIR EL LANZADOR PORTÁTIL
+
+Este código corresponde a CogniaCode.exe, incluido en la descarga portátil.
+No sustituye a main.py ni incluye por sí solo las herramientas de ejecución.
+
+Desde esta carpeta, con MinGW de 32 bits en PATH:
+windres launcher.rc -o launcher.res.o
+gcc -O2 -Wall -mwindows launcher.c launcher.res.o -o CogniaCode.exe
+
+Para distribuirlo, coloca el ejecutable junto a estas carpetas:
+  Codigo_fuente/           código de CogniaCode, incluido main.py
+  Runtime/Python/          Python 3.10 de 64 bits con Tkinter y Tcl/Tk
+  Herramientas/MinGW/      distribución MinGW de 32 bits
+
+Conserva las licencias y avisos de los componentes incluidos.
+El lanzador resuelve las rutas respecto a su ubicación y configura las
+herramientas para el proceso hijo, sin cambiar permanentemente el sistema.
+La distribución completa está disponible en las publicaciones de GitHub.

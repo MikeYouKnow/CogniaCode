@@ -1,0 +1,18 @@
+# Reporte de compra con errores semanticos intencionales
+texto cliente = "Roel";
+entero cantidad = 3;
+decimal precio = 20.0;
+decimal subtotal = cantidad * precio;
+decimal pago = 100.0;
+logico pagoSuficiente = pago >= subtotal;
+mostrar("REPORTE DE COMPRA");
+mostrar("Cliente: " + cliente);
+mostrar("Subtotal: " + texto(subtotal));
+entero descuento = 2.5;
+entero cantidad = 5;
+entero puntos;
+mostrar(puntos);
+mostrar(cupon);
+mostrar("Pago: " + pago);
+mostrar("Pago suficiente: " + texto(pagoSuficiente));
+mostrar("Fin del reporte");

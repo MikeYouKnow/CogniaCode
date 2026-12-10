@@ -1,0 +1,9 @@
+# Demostracion de optimizacion y ejecucion nativa
+entero base = 2 + 3 * 4;
+decimal mitad = 10 / 4;
+texto saludo = "Hola " + "CogniaCode";
+logico valido = (2 + 2) == 4 Y NO falso;
+mostrar(saludo);
+mostrar("Resultado: " + texto(base));
+mostrar("Mitad: " + texto(mitad));
+mostrar(valido);

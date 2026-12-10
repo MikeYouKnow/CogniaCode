@@ -1,0 +1,128 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="CogniaCode" version="29.0.0">
+  <diagram id="architecture" name="Arquitectura">
+    <mxGraphModel dx="800" dy="1040" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="1100" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="COGNIACODE&#10;Arquitectura del compilador" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#173B2B;strokeColor=#173B2B;fontColor=#172C23;fontFamily=Arial;fontSize=27;spacing=8;arcSize=12;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="10" width="760" height="70" />
+        </mxCell>
+        <mxCell id="entry" value="Programa fuente .cog&#10;Interfaz Tkinter (gui.py) o CLI (main.py)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EAF5EF;strokeColor=#537766;fontColor=#172C23;fontFamily=Arial;fontSize=18;spacing=8;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="160" y="100" width="480" height="62" />
+        </mxCell>
+        <mxCell id="analyzer" value="analyzer.py&#10;Coordina el análisis y construye el informe" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EAF5EF;strokeColor=#537766;fontColor=#172C23;fontFamily=Arial;fontSize=18;spacing=8;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="160" y="187" width="480" height="62" />
+        </mxCell>
+        <mxCell id="lex" value="lexer.py — tokenize&#10;Tokens y posiciones" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EAF5EF;strokeColor=#537766;fontColor=#172C23;fontFamily=Arial;fontSize=18;spacing=8;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="235" y="278" width="330" height="60" />
+        </mxCell>
+        <mxCell id="parse" value="parser.py — Parser&#10;Árbol sintáctico (AST)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EAF5EF;strokeColor=#537766;fontColor=#172C23;fontFamily=Arial;fontSize=18;spacing=8;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="235" y="365" width="330" height="60" />
+        </mxCell>
+        <mxCell id="semantic" value="semantic.py — Checker&#10;Tipos e identificadores" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EAF5EF;strokeColor=#537766;fontColor=#172C23;fontFamily=Arial;fontSize=18;spacing=8;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="235" y="452" width="330" height="60" />
+        </mxCell>
+        <mxCell id="diagnostics" value="Diagnósticos&#10;Errores y avisos&#10;por línea y columna" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF1ED;strokeColor=#B37C68;fontColor=#172C23;fontFamily=Arial;fontSize=19;spacing=8;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="362" width="175" height="112" />
+        </mxCell>
+        <mxCell id="symbols" value="Tabla de símbolos&#10;Tipos de nodos&#10;Reglas aplicadas" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F2F4F6;strokeColor=#87929B;fontColor=#172C23;fontFamily=Arial;fontSize=19;spacing=8;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="605" y="448" width="175" height="104" />
+        </mxCell>
+        <mxCell id="gate" value="¿Todas las instrucciones son válidas?" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF4D7;strokeColor=#AC9558;fontColor=#172C23;fontFamily=Arial;fontSize=19;spacing=8;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="235" y="541" width="330" height="54" />
+        </mxCell>
+        <mxCell id="blocked" value="Si hay errores:&#10;sin código intermedio&#10;ni ejecutable" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#FFF1ED;strokeColor=#B37C68;fontColor=#172C23;fontFamily=Arial;fontSize=18;spacing=8;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="531" width="175" height="94" />
+        </mxCell>
+        <mxCell id="ir" value="intermediate.py — Generator&#10;Cuádruplos tipados y temporales" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EAF5EF;strokeColor=#537766;fontColor=#172C23;fontFamily=Arial;fontSize=18;spacing=8;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="235" y="624" width="330" height="60" />
+        </mxCell>
+        <mxCell id="optimizer" value="optimizer.py&#10;Constantes: plegado y propagación" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EAF5EF;strokeColor=#537766;fontColor=#172C23;fontFamily=Arial;fontSize=18;spacing=8;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="235" y="713" width="330" height="60" />
+        </mxCell>
+        <mxCell id="runtime" value="runtime.py&#10;Interpreta los cuádruplos&#10;Salida en Consola" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EAF1F8;strokeColor=#658199;fontColor=#172C23;fontFamily=Arial;fontSize=20;spacing=8;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="25" y="817" width="340" height="80" />
+        </mxCell>
+        <mxCell id="asm" value="assembly.py&#10;Genera ensamblador GNU x86 (.s)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EAF5EF;strokeColor=#537766;fontColor=#172C23;fontFamily=Arial;fontSize=18;spacing=8;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="435" y="817" width="340" height="65" />
+        </mxCell>
+        <mxCell id="gcc" value="MinGW GCC + native_runtime.c&#10;Ensamblado y enlace" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#EAF5EF;strokeColor=#537766;fontColor=#172C23;fontFamily=Arial;fontSize=18;spacing=8;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="435" y="907" width="340" height="65" />
+        </mxCell>
+        <mxCell id="exe" value="Programa Windows (.exe)&#10;Salida nativa independiente" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#D9EEDF;strokeColor=#537766;fontColor=#172C23;fontFamily=Arial;fontSize=20;spacing=8;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="435" y="997" width="340" height="65" />
+        </mxCell>
+        <mxCell id="views" value="stage_views.py + gui.py&#10;Presentación de etapas, símbolos,&#10;resultados y diagnósticos" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#F2F4F6;strokeColor=#87929B;fontColor=#172C23;fontFamily=Arial;fontSize=19;spacing=8;arcSize=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="25" y="940" width="340" height="90" />
+        </mxCell>
+        <mxCell id="a" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="entry" target="analyzer">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="b" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="analyzer" target="lex">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="c" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="lex" target="parse">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="d" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="parse" target="semantic">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="semantic" target="gate">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="f" value="Sí" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="gate" target="ir">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="g" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="ir" target="optimizer">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="h" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="optimizer" target="runtime">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="i" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="optimizer" target="asm">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="j" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="asm" target="gcc">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="k" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="gcc" target="exe">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="diag" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;dashed=1;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="analyzer" target="diagnostics">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="107" y="218" />
+              <mxPoint x="107" y="340" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sym" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="semantic" target="symbols">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="block" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="gate" target="blocked">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="present" value="Salida" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;dashed=1;" edge="1" parent="1" source="runtime" target="views">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="native_result" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;dashed=1;exitX=0;exitY=0.5;entryX=1;entryY=0.75;" edge="1" parent="1" source="exe" target="views">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="400" y="1029" />
+              <mxPoint x="400" y="1007" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="report" value="Informe" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=1;strokeColor=#496B5B;strokeWidth=2;fontFamily=Arial;fontSize=17;labelBackgroundColor=#FFFFFF;dashed=1;exitX=0;exitY=0.2;entryX=0;entryY=0.3;" edge="1" parent="1" source="analyzer" target="views">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="8" y="200" />
+              <mxPoint x="8" y="967" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

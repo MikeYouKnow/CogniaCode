@@ -1,0 +1,3 @@
+caracter c = caracter("Á");
+mostrar(c);
+mostrar(texto(c) + "!");

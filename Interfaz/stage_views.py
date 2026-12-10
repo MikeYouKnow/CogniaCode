@@ -45,7 +45,7 @@ def format_console(report):
         if execution['error']:
             error=execution['error']
             rows.extend([('',None),(error['code'],'problem'),(error['message'],None),(error['hint'],None),('Los resultados anteriores son parciales; la ejecución se detuvo.',None)])
-        rows.extend([('',None),('RESUMEN DEL ANÁLISIS','heading'),('',None)])
+        rows.extend([('',None),('Motor: intérprete de código intermedio.',None),('',None),('RESUMEN DEL ANÁLISIS','heading'),('',None)])
     rows.extend([('COMPILACIÓN CORRECTA' if report['ok'] else 'COMPILACIÓN CON ERRORES','heading' if report['ok'] else 'problem'),('',None)])
     for phase,title in [('lexico','Análisis léxico'),('sintactico','Análisis sintáctico'),('semantico','Análisis semántico')]:
         counts={state:sum(s[phase]==state for s in report['stages']) for state in ('correcto','error','pendiente')}

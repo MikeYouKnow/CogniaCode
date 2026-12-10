@@ -1,0 +1,3 @@
+mostrar("antes");
+mostrar(4 / 0);
+mostrar("después");

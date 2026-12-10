@@ -1,0 +1,87 @@
+OPTIMIZACIÓN Y GENERACIÓN DE ENSAMBLADOR
+
+FLUJO
+Fuente .cog -> tokens -> AST -> validación semántica -> cuádruplos originales
+-> optimización -> cuádruplos optimizados -> ensamblador .s -> ensamblado y
+vinculación con biblioteca de ejecución -> programa Windows .exe.
+También se conserva la ejecución del IR mediante el intérprete de Python.
+
+OPTIMIZADOR (Compilador/optimizer.py)
+1. Plegado de constantes: calcula operaciones cuyos operandos son literales.
+   Por ejemplo, %t1 = 3 * 4 se sustituye por 12.
+2. Propagación de constantes: sustituye usos posteriores del temporal plegado.
+   Así, %t2 = 2 + %t1 puede convertirse en 14 y ASSIGN %t2 pasa a ASSIGN 14.
+3. Conserva cada DECL, ASSIGN, PRINT y RESULT. No propaga variables mutables.
+4. Si una operación constante falla o excede los límites permitidos para el
+   plegado, conserva el cuádruplo. Por ejemplo, 4 / 0 no se elimina ni se evalúa
+   como un resultado válido: sigue produciendo el error al ejecutar.
+5. Mantiene línea y columna, renumera los índices y registra los cambios.
+
+No hay eliminación general de código muerto, optimización de bucles,
+asignación optimizada de registros ni aprendizaje automático. Las técnicas
+implementadas son plegado y propagación local de constantes en temporales.
+La reducción de cuádruplos no equivale a una medición de velocidad ni a una
+reducción garantizada del tamaño del ejecutable.
+
+GENERADOR (Compilador/assembly.py)
+Genera directamente instrucciones de ensamblador GNU con sintaxis Intel:
+mov, sub, add, call, push, pop y ret. Usa secciones .rdata, .bss y .text.
+Cada variable y temporal tiene un espacio para su referencia a un valor.
+Las constantes se almacenan como bytes UTF-8 para evitar que una cadena del
+programa se interprete como instrucciones de ensamblador.
+Los argumentos se pasan según cdecl; la pila se alinea y se restaura.
+Cada cuádruplo conserva un comentario con su índice y línea de origen.
+
+El programa NO se traduce a C para pedirle a GCC que genere su ensamblador.
+El backend de CogniaCode construye el .s. GCC ensambla ese archivo y compila
+la biblioteca de ejecución escrita en C antes de enlazar el ejecutable.
+
+BIBLIOTECA (Compilador/native_runtime.c)
+Implementa valores etiquetados, operaciones aritméticas y lógicas,
+comparaciones, concatenación, conversiones, salida y comprobaciones de error.
+Por ejemplo, el backend traduce un cuádruplo aritmético a preparación de
+argumentos y una llamada a cog_binary. Es una estrategia con funciones de
+soporte: no se afirma que cada suma del lenguaje se emita como un add nativo
+sobre enteros del programa sin intermediación.
+La biblioteca permite compartir el tratamiento de números y texto, y
+conservar diagnósticos con línea y columna. Sus valores reservados se liberan
+al finalizar. Detecta división por cero, desbordamiento entero y resultados
+no finitos. Sus límites se describen en INICIAR.txt.
+
+La biblioteca detecta una consola propia mediante GetConsoleProcessList y
+GetConsoleMode. Solo en ese caso muestra encabezado y estado final, y espera
+Enter antes de cerrar. El cierre mediante atexit también conserva los errores
+de ejecución. Con salida capturada por la interfaz o redirigida, no introduce
+mensajes adicionales ni espera interacción; se conservan los códigos de salida.
+
+INTEGRACIÓN
+analyzer.py conserva intermediate y añade optimization con instrucciones,
+cambios y conteos. runtime.py conserva su implementación; recibe los
+cuádruplos seleccionados. main.py incorpora --optimized-ir, --asm,
+--build-exe, --gcc y --no-opt. La interfaz añade Optimización, Ensamblador y
+Salida nativa. La construcción nativa se realiza en un hilo de trabajo para
+mantener la interfaz disponible. Al editar, se invalidan los resultados.
+
+EVIDENCIA
+Ejemplo 00_demostracion_final.cog: 26 cuádruplos originales y 16 optimizados.
+Salida: Hola CogniaCode / Resultado: 14 / Mitad: 2.5 / verdadero.
+Pruebas/test_pipeline.py: 30 casos, comparando el intérprete original con el
+optimizado, y los ejecutables sin/con optimización en cada caso compilable.
+Pruebas/test_limits.py: 15 comprobaciones de límites, bloqueo, decimales y CLI.
+Pruebas/test_gui.py: integración gráfica, exportaciones, ejecución nativa,
+bloqueo con errores e invalidación al editar.
+Los resultados JSON permiten revisar las salidas; las capturas muestran la UI.
+
+PARA LA DEFENSA
+¿Por qué cuádruplos? Separan operaciones, operandos y resultado, lo que facilita
+inspección, optimización y traducción a un destino de ejecución.
+¿Por qué separar optimización y ejecución? Optimizar transforma instrucciones;
+ejecutar calcula el resultado del programa. Un error en ejecución no se vuelve
+un resultado correcto por optimizarlo.
+¿Qué produce el generador? Ensamblador GNU para Windows x86, no pseudocódigo.
+¿Qué hace MinGW? Ensambla el .s y enlaza las funciones de soporte en el .exe.
+¿Necesita Python el .exe? No. Python ejecuta la aplicación del compilador;
+el programa nativo generado utiliza las bibliotecas del sistema de Windows.
+¿Es idéntico para cualquier entrada? No: el destino nativo tiene un rango
+entero de 64 bits y límites documentados. Las pruebas validan los casos
+incluidos; no demuestran equivalencia universal ni compatibilidad con todo PC.

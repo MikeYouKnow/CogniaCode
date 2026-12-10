@@ -1,5 +1,6 @@
 """Coordina las cuatro etapas. Cada análisis empieza con un estado limpio."""
 from dataclasses import asdict
+from Compilador.optimizer import optimize
 from Compilador.language import RULES, TYPES, normalize
 from Compilador.lexer import tokenize, PATTERN
 from Compilador.parser import Parser
@@ -47,6 +48,7 @@ def analyze(source):
     # Nunca publicar código parcial: todas las instrucciones deben ser válidas.
     ir = Generator(checker.node_types).generate(trees) if ok else []
     return dict(ok=ok, results=results, stages=stages, intermediate=ir,
+                optimization=optimize(ir),
                 symbols={name: asdict(symbol) for name, symbol in checker.symbols.items()})
 
 

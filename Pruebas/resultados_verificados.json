@@ -1,0 +1,533 @@
+[
+  {
+    "name": "01_precedencia",
+    "expected": [
+      "14"
+    ],
+    "original_count": 5,
+    "optimized_count": 3,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "14\n",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "14\n",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "02_parentesis",
+    "expected": [
+      "20"
+    ],
+    "original_count": 3,
+    "optimized_count": 1,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "20\n",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "20\n",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "03_decimales",
+    "expected": [
+      "52.5",
+      "2.5"
+    ],
+    "original_count": 9,
+    "optimized_count": 5,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "52.5\n2.5\n",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "52.5\n2.5\n",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "04_textos",
+    "expected": [
+      "Hola, Miguel"
+    ],
+    "original_count": 4,
+    "optimized_count": 4,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "Hola, Miguel\n",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "Hola, Miguel\n",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "05_conversion",
+    "expected": [
+      "Total: 52"
+    ],
+    "original_count": 8,
+    "optimized_count": 8,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "Total: 52\n",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "Total: 52\n",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "06_logicos",
+    "expected": [
+      "verdadero",
+      "verdadero"
+    ],
+    "original_count": 8,
+    "optimized_count": 4,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "verdadero\nverdadero\n",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "verdadero\nverdadero\n",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "07_caracter",
+    "expected": [
+      "Á",
+      "Á!"
+    ],
+    "original_count": 7,
+    "optimized_count": 6,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "Á\nÁ!\n",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "Á\nÁ!\n",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "08_reasignacion",
+    "expected": [
+      "3",
+      "9"
+    ],
+    "original_count": 8,
+    "optimized_count": 8,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "3\n9\n",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "3\n9\n",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "09_silencio",
+    "expected": [],
+    "original_count": 6,
+    "optimized_count": 5,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "10_signos",
+    "expected": [
+      "-5",
+      "-2.5"
+    ],
+    "original_count": 9,
+    "optimized_count": 2,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "-5\n-2.5\n",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "-5\n-2.5\n",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "11_precision",
+    "expected": [
+      "0.30000000000000004",
+      "1.0",
+      "-0.0"
+    ],
+    "original_count": 5,
+    "optimized_count": 3,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "0.30000000000000004\n1.0\n-0.0\n",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "0.30000000000000004\n1.0\n-0.0\n",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "12_exponentes",
+    "expected": [
+      "1e-05",
+      "1e+16"
+    ],
+    "original_count": 2,
+    "optimized_count": 2,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "1e-05\n1e+16\n",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "1e-05\n1e+16\n",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "13_unicode",
+    "expected": [
+      "Español 😀"
+    ],
+    "original_count": 3,
+    "optimized_count": 3,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "Español 😀\n",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "Español 😀\n",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "14_escapes",
+    "expected": [
+      "línea\nsegunda"
+    ],
+    "original_count": 1,
+    "optimized_count": 1,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "línea\nsegunda\n",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "línea\nsegunda\n",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "15_comparaciones",
+    "expected": [
+      "verdadero",
+      "verdadero",
+      "verdadero",
+      "falso"
+    ],
+    "original_count": 9,
+    "optimized_count": 4,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "verdadero\nverdadero\nverdadero\nfalso\n",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "verdadero\nverdadero\nverdadero\nfalso\n",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "16_inicializar",
+    "expected": [
+      "7"
+    ],
+    "original_count": 3,
+    "optimized_count": 3,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "7\n",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "7\n",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "17_entero64",
+    "expected": [
+      "9007199254740994",
+      "verdadero"
+    ],
+    "original_count": 6,
+    "optimized_count": 6,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 0,
+        "stdout": "9007199254740994\nverdadero\n",
+        "stderr": ""
+      },
+      {
+        "optimized": true,
+        "exit": 0,
+        "stdout": "9007199254740994\nverdadero\n",
+        "stderr": ""
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "18_error_lexico",
+    "expected": "L01",
+    "original_count": 0,
+    "optimized_count": 0,
+    "native": [],
+    "passed": true
+  },
+  {
+    "name": "19_error_sintactico",
+    "expected": "S01",
+    "original_count": 0,
+    "optimized_count": 0,
+    "native": [],
+    "passed": true
+  },
+  {
+    "name": "20_error_asignacion",
+    "expected": "E_ASIGNACION",
+    "original_count": 0,
+    "optimized_count": 0,
+    "native": [],
+    "passed": true
+  },
+  {
+    "name": "21_error_declaracion",
+    "expected": "E_NO_DECLARADO",
+    "original_count": 0,
+    "optimized_count": 0,
+    "native": [],
+    "passed": true
+  },
+  {
+    "name": "22_error_inicializacion",
+    "expected": "E_NO_INICIALIZADO",
+    "original_count": 0,
+    "optimized_count": 0,
+    "native": [],
+    "passed": true
+  },
+  {
+    "name": "23_error_duplicado",
+    "expected": "E_DUPLICADO",
+    "original_count": 0,
+    "optimized_count": 0,
+    "native": [],
+    "passed": true
+  },
+  {
+    "name": "24_error_operador",
+    "expected": "E_OPERADOR",
+    "original_count": 0,
+    "optimized_count": 0,
+    "native": [],
+    "passed": true
+  },
+  {
+    "name": "25_error_conversion",
+    "expected": "E_CONVERSION",
+    "original_count": 0,
+    "optimized_count": 0,
+    "native": [],
+    "passed": true
+  },
+  {
+    "name": "26_error_caracter",
+    "expected": "E_CARACTER",
+    "original_count": 0,
+    "optimized_count": 0,
+    "native": [],
+    "passed": true
+  },
+  {
+    "name": "27_error_reservado",
+    "expected": "E_RESERVADO",
+    "original_count": 0,
+    "optimized_count": 0,
+    "native": [],
+    "passed": true
+  },
+  {
+    "name": "28_division_cero",
+    "expected": "R_DIVISION_CERO",
+    "original_count": 6,
+    "optimized_count": 4,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 1,
+        "stdout": "antes\n",
+        "stderr": "Linea 2, columna 11 | R_DIVISION_CERO: No se puede dividir entre cero.\n"
+      },
+      {
+        "optimized": true,
+        "exit": 1,
+        "stdout": "antes\n",
+        "stderr": "Linea 2, columna 11 | R_DIVISION_CERO: No se puede dividir entre cero.\n"
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "29_sin_cortocircuito",
+    "expected": "R_DIVISION_CERO",
+    "original_count": 7,
+    "optimized_count": 4,
+    "native": [
+      {
+        "optimized": false,
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Linea 1, columna 20 | R_DIVISION_CERO: No se puede dividir entre cero.\n"
+      },
+      {
+        "optimized": true,
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Linea 1, columna 20 | R_DIVISION_CERO: No se puede dividir entre cero.\n"
+      }
+    ],
+    "passed": true
+  },
+  {
+    "name": "30_error_destino",
+    "expected": "E_DESTINO",
+    "original_count": 0,
+    "optimized_count": 0,
+    "native": [],
+    "passed": true
+  }
+]
